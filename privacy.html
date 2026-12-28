@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — SnapBatch Studio</title>
+  <link rel="icon" type="image/png" href="./assets/icon128.png">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 740px; margin: 48px auto; padding: 0 22px; line-height: 1.72; color: #1f2937; }
+    a { color: #4f46e5; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    h1 { font-size: 28px; margin: 16px 0 6px; }
+    h2 { font-size: 18px; margin-top: 28px; }
+    .meta { color: #6b7280; font-size: 14px; margin-bottom: 24px; }
+    .box { background: #f3f4f6; border-radius: 10px; padding: 14px 18px; }
+    footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid #e5e7eb; font-size: 13.5px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <a href="./index.html">&larr; Back to SnapBatch Home</a>
+  <h1>Privacy Policy — SnapBatch</h1>
+  <p class="meta">Effective Date: December 28, 2026 &middot; Published by SnapBatch Studio</p>
+
+  <div class="box">
+    <strong>Short Summary:</strong> SnapBatch processes everything locally in your browser. We do not collect, store, sell, or transmit your browsing history, page URLs, or downloaded images to any server.
+  </div>
+
+  <h2>1. Local Processing Only</h2>
+  <p>Image discovery, thumbnail URL upgrading, WebP/AVIF to PNG/JPG conversion, filename templating, and ZIP packaging run strictly inside your browser using local Web APIs (<code>OffscreenCanvas</code> and <code>Web Crypto</code>). Images fetched for download go directly from the image host to your local machine.</p>
+
+  <h2>2. Data Stored Locally</h2>
+  <p>SnapBatch uses <code>chrome.storage.local</code> solely to store your extension preferences, a random anonymous device identifier (used only if license activation limits are enabled), and your Pro license activation state on your device.</p>
+
+  <h2>3. Optional Online License Verification</h2>
+  <p>If you choose to activate a paid online license key (e.g., via Creem) or verify device limits, only the license key (or key ID) and an anonymous device label are sent to our license verification endpoint to confirm activation status and handle refunds/revocations. Offline Ed25519 keys can also be verified locally using standard Web Crypto.</p>
+
+  <h2>4. Zero Tracking &amp; Zero Ads</h2>
+  <p>SnapBatch contains no analytics SDKs, no third-party ad networks, no affiliate injection, and no remote executable code.</p>
+
+  <h2>5. Contact</h2>
+  <p>For privacy inquiries or support requests, please open an issue at <a href="https://github.com/yigedludan8/snapbatch/issues" target="_blank" rel="noopener">SnapBatch Customer Support</a> or reply to your purchase receipt email.</p>
+
+  <footer>
+    &copy; 2026 SnapBatch Studio &middot; <a href="./terms.html">Terms &amp; Refund Policy</a>
+  </footer>
+</body>
+</html>

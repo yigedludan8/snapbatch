@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapBatch — Bulk Image Downloader, WebP to PNG/JPG &amp; ZIP</title>
+  <meta name="description" content="SnapBatch is a local-first Chrome & Edge Manifest V3 extension to sniff high-res images, convert WebP/AVIF to PNG or white-background JPG, rename by template, and export clean UTF-8 ZIP archives.">
+  <link rel="icon" type="image/png" href="./assets/icon128.png">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --subtle: #94a3b8;
+      --primary: #6366f1;
+      --accent: #38bdf8;
+      --success: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", "PingFang SC", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.25), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.2), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; }
+    .brand img { width: 36px; height: 36px; border-radius: 10px; }
+    nav { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+    nav a:hover { color: #fff; }
+    .hero { text-align: center; padding: 48px 0 40px; }
+    .pill {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.18);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      color: #c7d2fe;
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 54px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .grad {
+      background: linear-gradient(90deg, #a5b4fc, #67e8f9);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .hero-sub {
+      max-width: 680px;
+      margin: 0 auto 28px;
+      color: var(--muted);
+      font-size: 18px;
+    }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 36px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.08); border: 1px solid var(--border); color: #f8fafc; }
+    .hero-shot {
+      width: 100%;
+      max-width: 960px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.5);
+    }
+    section { padding: 64px 0; }
+    .section-title { text-align: center; font-size: 32px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .section-sub { text-align: center; color: var(--subtle); margin-bottom: 36px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .card h3 { font-size: 18px; margin-bottom: 8px; }
+    .card p { font-size: 14.5px; color: var(--muted); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; max-width: 760px; margin: 0 auto; }
+    .price-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .price-card.featured {
+      border-color: rgba(129, 140, 248, 0.7);
+      background: linear-gradient(180deg, rgba(79, 70, 229, 0.16), rgba(17, 24, 39, 0.6));
+    }
+    .price-tag { font-size: 13px; font-weight: 700; color: #a5b4fc; text-transform: uppercase; letter-spacing: 0.06em; }
+    .price { font-size: 42px; font-weight: 800; margin: 10px 0 4px; }
+    .price span { font-size: 15px; font-weight: 500; color: var(--subtle); }
+    .feature-list { list-style: none; margin: 20px 0 26px; display: grid; gap: 10px; font-size: 14.5px; color: var(--muted); }
+    .feature-list li::before { content: "✓ "; color: var(--success); font-weight: 800; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-size: 13.5px;
+      color: var(--subtle);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a:hover { color: #fff; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./index.html">
+        <img src="./assets/icon128.png" alt="SnapBatch Logo">
+        <span>SnapBatch Studio</span>
+      </a>
+      <nav>
+        <a href="#features">Features</a>
+        <a href="#pricing">Pricing</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms &amp; Refunds</a>
+        <a href="https://github.com/yigedludan8/snapbatch/issues" target="_blank" rel="noopener">Support</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="pill">Chrome &amp; Microsoft Edge · Manifest V3 · 100% Local Processing</span>
+        <h1>Bulk Image Downloader.<br><span class="grad">WebP → PNG/JPG &amp; Clean ZIP.</span></h1>
+        <p class="hero-sub">
+          SnapBatch discovers every high-resolution image on the active page (including lazy-loaded product galleries and Shadow DOM), converts WebP/AVIF locally to PNG or crisp white-background JPG, renames files by template, and bundles everything into one clean UTF-8 ZIP archive.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#pricing">Get SnapBatch Pro ($9.90)</a>
+          <a class="btn btn-secondary" href="#features">Explore Features</a>
+        </div>
+        <img class="hero-shot" src="./assets/hero.png" alt="SnapBatch feature showcase">
+      </section>
+
+      <section id="features">
+        <h2 class="section-title">Built for Designers, E-commerce Sellers &amp; Researchers</h2>
+        <p class="section-sub">Zero servers, zero tracking, zero &lt;all_urls&gt; install warnings.</p>
+        <div class="grid-4">
+          <div class="card">
+            <h3>Local WebP/AVIF Converter</h3>
+            <p>Convert incompatible <code>.webp</code> and <code>.avif</code> images into Photoshop/ERP-ready PNG or JPG using OffscreenCanvas. Transparent cutouts automatically receive a clean <code>#FFFFFF</code> background.</p>
+          </div>
+          <div class="card">
+            <h3>Auto-Scroll &amp; HD Upgrade</h3>
+            <p>Automatically scrolls lazy-loaded galleries, traverses open Shadow DOM, <code>&lt;picture&gt;</code>, CSS backgrounds, and upgrades Shopify, Amazon, AliExpress &amp; 1688 thumbnails to original HD files.</p>
+          </div>
+          <div class="card">
+            <h3>Template UTF-8 ZIP Export</h3>
+            <p>Save 100+ images in a single clean ZIP archive instead of spamming browser download popups. Customize names with <code>{title}_{index}_{width}x{height}</code>.</p>
+          </div>
+          <div class="card">
+            <h3>Side Panel &amp; Workbench Tab</h3>
+            <p>Dock SnapBatch in Chrome/Edge Side Panel or launch a persistent standalone workbench tab so large 200+ image batches never cancel when you click away.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="pricing">
+        <h2 class="section-title">Simple, Transparent One-Time Pricing</h2>
+        <p class="section-sub">No surprise subscriptions. Pay once, use forever.</p>
+        <div class="pricing-grid">
+          <div class="price-card">
+            <div>
+              <div class="price-tag">Free Forever</div>
+              <div class="price">$0</div>
+              <ul class="feature-list">
+                <li>Unlimited image sniffing &amp; filtering</li>
+                <li>Local WebP/AVIF to PNG &amp; white-BG JPG</li>
+                <li>Custom filename templates &amp; ZIP export</li>
+                <li>Up to 15 images per batch download</li>
+                <li>100% local privacy (zero data upload)</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="https://github.com/yigedludan8/snapbatch/issues" target="_blank" rel="noopener">Free Tier Included</a>
+          </div>
+          <div class="price-card featured">
+            <div>
+              <div class="price-tag">Pro Lifetime License</div>
+              <div class="price">$9.90 <span>USD · one-time</span></div>
+              <ul class="feature-list">
+                <li>Everything in Free Forever</li>
+                <li>Unlimited batch image downloads &amp; ZIP exports</li>
+                <li>4x concurrent conversion &amp; packaging</li>
+                <li>Valid for up to 3 browser devices per key</li>
+                <li>Instant license key delivery &amp; lifetime updates</li>
+                <li>14-day full money-back guarantee</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="./terms.html">License &amp; 14-Day Refund Policy</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>&copy; 2026 SnapBatch Studio. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="./privacy.html">Privacy Policy</a>
+        <a href="./terms.html">Terms of Service &amp; Refund Policy</a>
+        <a href="https://github.com/yigedludan8/snapbatch/issues" target="_blank" rel="noopener">Customer Support</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
